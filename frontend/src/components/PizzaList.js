@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useCallback, useState } from "react";
+import InfiniteScroll from "react-infinite-scroll-component";
 import { useCart } from "./CartContext";
 import FilterButton from "./FilterButton";
 import { pizzaAPI } from "../services/api";
@@ -23,24 +24,36 @@ import { pizzaAPI } from "../services/api";
 function PizzaList() {
   const { cart, addToCart } = useCart();
   const [pizzas, setPizzas] = useState([]);
+  const [page, setPage] = useState(1);
+  const [filter, setFilter] = useState("All");
+  const [sort, setSort] = useState("default");
+  const [pagination, setPagination] = useState({ totalPages: 1 });
 
-  // TODO: Add state for filters, sorting, pagination, loading, etc.
+  const fetchPizzas = async () => {
+    try {
+      const sortParam = "?sort=" + sort;
+      const data = await pizzaAPI.getAllWithQuery(sortParam);
+      setPizzas((prev) => [...prev, ...data.pizzas]);
+      setPage((prev) => prev + 1);
+      //setPagination(...pagination, { totalPages: data.pagination.totalPages });
+    } catch (e) {
+      console.error("Error fetching pizzas:", e);
+      setPizzas([]);
+    }
+  };
 
   // TODO: Replace this basic fetch with comprehensive filtering/sorting/pagination
   useEffect(() => {
-    const fetchPizzas = async () => {
-      try {
-        const data = await pizzaAPI.getAll();
-        setPizzas(data);
-      } catch (e) {
-        console.error('Error fetching pizzas:', e);
-        setPizzas([]);
-      }
-    };
     fetchPizzas();
   }, []);
 
-  // TODO: Implement fetchPizzas with query parameters
+  // Filter pizzas based on filter state
+  const filteredPizzas = pizzas.filter((pizza) => {
+    if (filter === "All") return true;
+    if (filter === "Veg") return pizza.veg === true;
+    if (filter === "Non-Veg") return pizza.veg === false;
+    return true;
+  });
 
   return (
     <div className="max-w-2xl mx-auto">
@@ -53,17 +66,33 @@ function PizzaList() {
       */}
       <div className="flex justify-between mb-6 gap-4 flex-wrap items-center">
         <div className="flex gap-2 mb-2 sm:mb-0">
-          {/* TODO: Make filter buttons interactive */}
-          <FilterButton text="All" active={true} />
-          <FilterButton text="Veg" active={false} />
-          <FilterButton text="Non-Veg" active={false} />
+          <FilterButton
+            text="All"
+            active={filter === "All"}
+            onClick={() => setFilter("All")}
+          />
+          <FilterButton
+            text="Veg"
+            active={filter === "Veg"}
+            onClick={() => setFilter("Veg")}
+          />
+          <FilterButton
+            text="Non-Veg"
+            active={filter === "Non-Veg"}
+            onClick={() => setFilter("Non-Veg")}
+          />
         </div>
 
         <div className="ml-4">
           {/* TODO: Make sort dropdown interactive */}
           <select
             className="px-4 py-2 rounded-full border font-semibold text-gray-700 bg-white shadow focus:outline-none cursor-default"
-            value="default"
+            value={sort}
+            onChange={(e) => {
+              setSort(e.target.value);
+              setPage(1);
+              setPizzas([]);
+            }}
           >
             <option value="default">Sort: Default</option>
             <option value="price-asc">Price: Low to High</option>
@@ -71,8 +100,9 @@ function PizzaList() {
           </select>
         </div>
       </div>
+       
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-        {pizzas.map((pizza, index) => (
+        {filteredPizzas.map((pizza, index) => (
           <div
             key={pizza._id || pizza.id}
             className="bg-white rounded-2xl shadow-lg overflow-hidden flex flex-col hover:scale-[1.03] transition-transform"
@@ -139,6 +169,7 @@ function PizzaList() {
           </div>
         ))}
       </div>
+      {/*</InfiniteScroll>*/}
 
       {/* TODO: Add loading state for infinite scroll */}
       {/* {loading && (

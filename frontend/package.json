@@ -5,14 +5,15 @@
   "dependencies": {
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "react-scripts": "^5.0.1",
+    "react-hot-toast": "^2.4.1",
+    "react-infinite-scroll-component": "^6.1.0",
     "react-router-dom": "^6.23.0",
-    "react-hot-toast": "^2.4.1"
+    "react-scripts": "^5.0.1"
   },
   "devDependencies": {
-    "tailwindcss": "^3.3.2",
     "autoprefixer": "^10.4.14",
-    "postcss": "^8.4.24"
+    "postcss": "^8.4.24",
+    "tailwindcss": "^3.3.2"
   },
   "scripts": {
     "start": "echo '🎨 Starting frontend server...' && PORT=3000 BROWSER=none react-scripts start",

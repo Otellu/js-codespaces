@@ -37,7 +37,7 @@ async function migrate() {
   }
 
   for (let i = 0; i < 40; i++) {
-    const baseName = pizzaNames[i % pizzaNames.length];
+    const baseName = pizzaNames[i];
     const name = baseName + ' ' + Math.floor(Math.random() * 1000);
     const isVeg = isVegPizza(baseName);
     const image = pizzaImages[Math.floor(Math.random() * pizzaImages.length)];

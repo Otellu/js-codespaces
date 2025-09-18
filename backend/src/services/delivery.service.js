@@ -1,5 +1,5 @@
 const axios = require('axios');
-
+const { Order } = require('../models');
 /**
  * Simulates a delivery update with a random delay between 5-10 seconds
  * @returns {Promise<void>}
@@ -9,6 +9,7 @@ const simulateDeliveryUpdate = async () => {
   const delay = Math.floor(Math.random() * 6000) + 5000; // 5000-11000ms (5-11 seconds)
 
   // create a random order id
+
   const order = Order.create({
     orderId: Math.random().toString(36).substring(2, 15),
     status: 'pending',

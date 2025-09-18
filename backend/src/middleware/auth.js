@@ -27,7 +27,7 @@ const validateToken = async (req, res, next) => {
     const tokenValue = token.replace("Bearer ", "");
 
     const decoded = jwt.verify(tokenValue, process.env.JWT_SECRET);
-
+    console.log("decoded::", decoded);
     const user = await User.findById(decoded.userId);
     if (!user) {
       return res.status(401).json({ message: "User not found" });

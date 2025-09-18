@@ -54,6 +54,8 @@ class Pizza {
     } = { ...filter, ...options };
 
     const offset = (page - 1) * limit;
+    const totalPizzas = await this.countDocuments(filter);
+    const totalPages = Math.ceil(totalPizzas / limit);
     const params = [];
     const conditions = [];
 
@@ -98,10 +100,21 @@ class Pizza {
 
     const result = await query(queryText, params);
     
-    return result.rows.map(row => {
+    const pizzas = result.rows.map(row => {
       row.ingredients = JSON.parse(row.ingredients || '[]');
       return new Pizza(row);
     });
+
+    return {
+      pizzas,
+      pagination:{
+        currePage: page,
+        totalPizzas,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPreviousPage: page > 1
+      }
+    }
   }
 
   // Find pizza by ID

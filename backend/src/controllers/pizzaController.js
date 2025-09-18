@@ -1,7 +1,9 @@
 const { Pizza } = require("../models");
 
 const getPizzas = async (req, res) => {
-  const pizzas = await Pizza.find();
+  const sort = req.query.sort;
+  const sortParam = sort === "price-asc" ? "ASC" : sort === "price-desc" ? "DESC" : "";
+  const pizzas = sort === 'default' ? await Pizza.find() : await Pizza.find({}, { sortOrder: sortParam });
   res.json(pizzas);
 };
 
