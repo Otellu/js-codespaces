@@ -25,20 +25,58 @@ function PizzaList() {
   const [pizzas, setPizzas] = useState([]);
 
   // TODO: Add state for filters, sorting, pagination, loading, etc.
+  const [loading, setLoading] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
+  const [filter, setFilter] = useState("all"); // all, veg, non-veg
+  const [sort, setSort] = useState("default"); // default, price-asc, price-desc
+  const [page, setPage] = useState(1);
+
+  function filterPizzas(f) {
+    setFilter(f);
+  }
 
   // TODO: Replace this basic fetch with comprehensive filtering/sorting/pagination
   useEffect(() => {
     const fetchPizzas = async () => {
       try {
-        const data = await pizzaAPI.getAll();
-        setPizzas(data);
+        setLoading(true);
+        const data = await pizzaAPI.getAll({ sort, filter, page });
+        if (data.length > 0)
+          setPizzas((p) => (page > 1 ? [...p, ...data] : data));
+        else setHasMore(false);
       } catch (e) {
-        console.error('Error fetching pizzas:', e);
+        console.error("Error fetching pizzas:", e);
         setPizzas([]);
+      } finally {
+        setLoading(false);
       }
     };
-    fetchPizzas();
-  }, []);
+    if (!loading && hasMore) {
+      fetchPizzas();
+    }
+  }, [sort, filter, page]);
+
+  useEffect(() => {
+    setHasMore(true);
+    setPage(1);
+  }, [filter]);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (
+        window.innerHeight + window.scrollY >=
+        document.body.offsetHeight - 100
+      ) {
+        // Near bottom, load more
+        if (!loading && hasMore) {
+          setPage((p) => p + 1);
+        }
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [loading, hasMore]);
 
   // TODO: Implement fetchPizzas with query parameters
 
@@ -54,16 +92,29 @@ function PizzaList() {
       <div className="flex justify-between mb-6 gap-4 flex-wrap items-center">
         <div className="flex gap-2 mb-2 sm:mb-0">
           {/* TODO: Make filter buttons interactive */}
-          <FilterButton text="All" active={true} />
-          <FilterButton text="Veg" active={false} />
-          <FilterButton text="Non-Veg" active={false} />
+          <FilterButton
+            text="All"
+            active={filter === "all"}
+            onClick={() => filterPizzas("all")}
+          />
+          <FilterButton
+            text="Veg"
+            active={filter === "veg"}
+            onClick={() => filterPizzas("veg")}
+          />
+          <FilterButton
+            text="Non-Veg"
+            active={filter === "non-veg"}
+            onClick={() => filterPizzas("non-veg")}
+          />
         </div>
 
         <div className="ml-4">
           {/* TODO: Make sort dropdown interactive */}
           <select
             className="px-4 py-2 rounded-full border font-semibold text-gray-700 bg-white shadow focus:outline-none cursor-default"
-            value="default"
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
           >
             <option value="default">Sort: Default</option>
             <option value="price-asc">Price: Low to High</option>
@@ -141,18 +192,18 @@ function PizzaList() {
       </div>
 
       {/* TODO: Add loading state for infinite scroll */}
-      {/* {loading && (
+      {loading && (
         <div className="flex justify-center py-8">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-600"></div>
         </div>
-      )} */}
+      )}
 
       {/* TODO: Add "no more results" message */}
-      {/* {!hasMore && pizzas.length > 0 && (
+      {!hasMore && pizzas.length > 0 && (
         <div className="text-center py-8 text-gray-500">
           No more pizzas to load
         </div>
-      )} */}
+      )}
 
       {/* TODO: Add empty state */}
       {/* {!loading && pizzas.length === 0 && (
