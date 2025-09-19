@@ -3,7 +3,7 @@ const { query, getClient } = require('../config/database');
 class Order {
   constructor(data) {
     this.id = data.id;
-    this.user_id = data.user_id;
+    this.userid = data.userid;
     this.items = data.items || [];
     this.status = data.status || 'pending';
     this.delivery_address = data.delivery_address || data.deliveryAddress;
@@ -40,7 +40,7 @@ class Order {
       await client.query('BEGIN');
       
       const { 
-        user_id,
+        userid,
         items = [],
         delivery_address,
         deliveryAddress,
@@ -57,13 +57,13 @@ class Order {
       // Create the order
       const orderResult = await client.query(
         `INSERT INTO orders (
-          user_id, status, delivery_address, total_amount,
+          userid, status, delivery_address, total_amount,
           customer_name, customer_email, customer_phone,
           payment_method, payment_status, notes
         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) 
         RETURNING *`,
         [
-          user_id,
+          userid,
           status,
           delivery_address || deliveryAddress,
           total_amount || totalAmount,
@@ -82,12 +82,12 @@ class Order {
       for (const item of items) {
         await client.query(
           `INSERT INTO order_items (
-            order_id, pizza_id, pizza_name, quantity, 
+            orderid, pizzaid, pizza_name, quantity, 
             unit_price, total_price, special_instructions
           ) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
           [
             order.id,
-            item.id || item.pizza_id,
+            item.id || item.pizzaid,
             item.name || item.pizza_name,
             item.quantity || 1,
             item.price || item.unit_price,
@@ -122,13 +122,13 @@ class Order {
     }
     
     const itemsResult = await query(
-      'SELECT * FROM order_items WHERE order_id = $1',
+      'SELECT * FROM order_items WHERE orderid = $1',
       [id]
     );
     
     const order = new Order(orderResult.rows[0]);
     order.items = itemsResult.rows.map(item => ({
-      id: item.pizza_id,
+      id: item.pizzaid,
       name: item.pizza_name,
       price: parseFloat(item.unit_price),
       quantity: item.quantity,
@@ -151,9 +151,9 @@ class Order {
     const conditions = [];
 
     // Build WHERE conditions
-    if (filter.user_id || filter.user) {
-      conditions.push(`user_id = $${params.length + 1}`);
-      params.push(filter.user_id || filter.user);
+    if (filter.userid || filter.user) {
+      conditions.push(`userid = $${params.length + 1}`);
+      params.push(filter.userid || filter.user);
     }
 
     if (filter.status) {
@@ -187,11 +187,11 @@ class Order {
     for (const row of result.rows) {
       const order = new Order(row);
       const itemsResult = await query(
-        'SELECT * FROM order_items WHERE order_id = $1',
+        'SELECT * FROM order_items WHERE orderid = $1',
         [order.id]
       );
       order.items = itemsResult.rows.map(item => ({
-        id: item.pizza_id,
+        id: item.pizzaid,
         name: item.pizza_name,
         price: parseFloat(item.unit_price),
         quantity: item.quantity,
@@ -260,9 +260,9 @@ class Order {
     const params = [];
     const conditions = [];
 
-    if (filter.user_id || filter.user) {
-      conditions.push(`user_id = $${params.length + 1}`);
-      params.push(filter.user_id || filter.user);
+    if (filter.userid || filter.user) {
+      conditions.push(`userid = $${params.length + 1}`);
+      params.push(filter.userid || filter.user);
     }
 
     if (filter.status) {
@@ -286,9 +286,9 @@ class Order {
 
   // Populate user information
   async populate(field) {
-    if (field === 'user' && this.user_id) {
+    if (field === 'user' && this.userid) {
       const User = require('./User.pg');
-      this.user = await User.findById(this.user_id);
+      this.user = await User.findById(this.userid);
     }
     return this;
   }
@@ -296,8 +296,8 @@ class Order {
   // Convert to MongoDB-compatible format for backward compatibility
   toObject() {
     return {
-      _id: this.id,
-      user: this.user_id,
+      id: this.id,
+      user: this.userid,
       items: this.items,
       status: this.status,
       deliveryAddress: this.delivery_address,
@@ -314,7 +314,7 @@ const createTables = async () => {
   await query(`
     CREATE TABLE IF NOT EXISTS orders (
       id SERIAL PRIMARY KEY,
-      user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+      userid INTEGER REFERENCES users(id) ON DELETE CASCADE,
       customer_name VARCHAR(255),
       customer_email VARCHAR(255),
       customer_phone VARCHAR(20),
@@ -333,8 +333,8 @@ const createTables = async () => {
   await query(`
     CREATE TABLE IF NOT EXISTS order_items (
       id SERIAL PRIMARY KEY,
-      order_id INTEGER REFERENCES orders(id) ON DELETE CASCADE,
-      pizza_id INTEGER,
+      orderid INTEGER REFERENCES orders(id) ON DELETE CASCADE,
+      pizzaid INTEGER,
       pizza_name VARCHAR(255) NOT NULL,
       quantity INTEGER NOT NULL DEFAULT 1,
       unit_price DECIMAL(10, 2) NOT NULL,
@@ -346,13 +346,13 @@ const createTables = async () => {
   
   // Create indexes
   await query(`
-    CREATE INDEX IF NOT EXISTS idx_orders_user_id ON orders(user_id)
+    CREATE INDEX IF NOT EXISTS idx_orders_userid ON orders(userid)
   `);
   await query(`
     CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status)
   `);
   await query(`
-    CREATE INDEX IF NOT EXISTS idx_order_items_order_id ON order_items(order_id)
+    CREATE INDEX IF NOT EXISTS idx_order_items_orderid ON order_items(orderid)
   `);
 };
 

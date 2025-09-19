@@ -74,7 +74,7 @@ function PizzaList() {
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
         {pizzas.map((pizza, index) => (
           <div
-            key={pizza._id || pizza.id}
+            key={pizza.id}
             className="bg-white rounded-2xl shadow-lg overflow-hidden flex flex-col hover:scale-[1.03] transition-transform"
           >
             <div className="relative w-full h-40">
@@ -118,7 +118,7 @@ function PizzaList() {
                   ₹{pizza.price}
                 </span>
                 {cart.some(
-                  (item) => (item._id || item.id) === (pizza._id || pizza.id)
+                  (item) => (item.id) === (pizza.id)
                 ) ? (
                   <button
                     className="px-4 py-2 bg-gray-300 text-gray-500 rounded-full font-semibold cursor-not-allowed"

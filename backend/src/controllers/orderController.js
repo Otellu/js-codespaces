@@ -15,7 +15,7 @@ const getOrders = async (req, res) => {
 // Get order history for logged-in user
 const getMyOrders = async (req, res) => {
   try {
-    const orders = await Order.find({ user_id: req.user.id || req.user._id }, { sort: '-created_at' });
+    const orders = await Order.find({ user_id: req.user.id }, { sort: '-created_at' });
     res.json(orders);
   } catch (err) {
     res
@@ -30,7 +30,7 @@ const getOrderById = async (req, res) => {
     const order = await Order.findById(req.params.orderId);
     
     // Check if order belongs to user
-    if (order && order.user_id !== (req.user.id || req.user._id)) {
+    if (order && order.user_id !== (req.user.id)) {
       return res.status(403).json({ message: "Access denied" });
     }
 
@@ -55,7 +55,7 @@ const createOrder = async (req, res) => {
     }
 
     const order = await Order.create({
-      user_id: req.user.id || req.user._id,
+      user_id: req.user.id,
       items,
       delivery_address: deliveryAddress,
       total_amount: totalAmount,
@@ -65,7 +65,7 @@ const createOrder = async (req, res) => {
     });
 
     // Simulate delivery updates
-    simulateDeliveryUpdate(order.id || order._id);
+    simulateDeliveryUpdate(order.id);
 
     res.status(201).json(order);
   } catch (err) {

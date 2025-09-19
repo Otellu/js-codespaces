@@ -82,7 +82,7 @@ The database contains ~50 pizzas with these properties:
 
 ```javascript
 {
-  "_id": "...",
+  "id": "...",
   "name": "Margherita",
   "price": 12.99,
   "isVegetarian": true,
@@ -223,7 +223,7 @@ The Order model should handle data like this:
 
 ```javascript
 {
-  "_id": "60d5f484f4b7a5b8c8f8e123",
+  "id": "60d5f484f4b7a5b8c8f8e123",
   "user": "60d5f484f4b7a5b8c8f8e124", // Reference to User
   "items": [
     {
@@ -372,7 +372,14 @@ const orderSchema = new mongoose.Schema(
     ],
     status: {
       type: String,
-      enum: ["pending", "confirmed", "preparing", "out_for_delivery", "delivered", "cancelled"],
+      enum: [
+        "pending",
+        "confirmed",
+        "preparing",
+        "out_for_delivery",
+        "delivered",
+        "cancelled",
+      ],
       default: "pending",
       index: true,
     },

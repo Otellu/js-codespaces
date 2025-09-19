@@ -28,7 +28,7 @@ function OrderHistory() {
     setSelectedOrder(null);
     try {
       const data = await orderAPI.getUserOrders(); // For now, just find the order from the list
-      const order = data.find(o => o._id === orderId);
+      const order = data.find(o => o.id === orderId);
       setSelectedOrder(order);
     } catch (err) {
       setSelectedOrder(null);
@@ -46,11 +46,11 @@ function OrderHistory() {
       ) : (
         <div className="space-y-4">
           {orders.map((order) => (
-            <div key={order._id} className="bg-white p-6 rounded-lg shadow-md border">
+            <div key={order.id} className="bg-white p-6 rounded-lg shadow-md border">
               <div className="flex justify-between items-start mb-4">
                 <div>
                   <h3 className="text-lg font-semibold text-gray-800">
-                    Order #{order._id.slice(-6)}
+                    Order #{order.id.slice(-6)}
                   </h3>
                   <p className="text-sm text-gray-600">
                     {new Date(order.createdAt).toLocaleDateString()} at {new Date(order.createdAt).toLocaleTimeString()}
@@ -89,7 +89,7 @@ function OrderHistory() {
                   ₹{order.totalAmount}
                 </span>
                 <button
-                  onClick={() => openOrderDetail(order._id)}
+                  onClick={() => openOrderDetail(order.id)}
                   className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition"
                 >
                   View Details
@@ -112,7 +112,7 @@ function OrderHistory() {
               <>
                 <div className="mb-4">
                   <p className="text-sm text-gray-600 mb-2">
-                    Order #{selectedOrder._id.slice(-6)}
+                    Order #{selectedOrder.id.slice(-6)}
                   </p>
                   <p className="text-sm text-gray-600">
                     Placed on {new Date(selectedOrder.createdAt).toLocaleDateString()} at {new Date(selectedOrder.createdAt).toLocaleTimeString()}

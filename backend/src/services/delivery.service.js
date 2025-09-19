@@ -16,7 +16,7 @@ const simulateDeliveryUpdate = async () => {
   });
 
 
-  console.log(`Scheduling delivery update for order ${order._id} in ${delay / 1000} seconds...`);
+  console.log(`Scheduling delivery update for order ${order.id} in ${delay / 1000} seconds...`);
 
   return new Promise((resolve) => {
     setTimeout(async () => {
@@ -24,7 +24,7 @@ const simulateDeliveryUpdate = async () => {
         const payload = {
           event: 'delivery.status_update',
           data: {
-            orderId: order._id,
+            orderId: order.id,
             status: 'delivered',
             timestamp: new Date().toISOString()
           }
@@ -34,10 +34,10 @@ const simulateDeliveryUpdate = async () => {
         const port = process.env.PORT || 5000
         axios.post(`http://localhost:${port}/api/webhook/delivery-update`, payload);
 
-        console.log(`Delivery update sent for order ${order._id}. Status: delivered.`);
+        console.log(`Delivery update sent for order ${order.id}. Status: delivered.`);
         resolve();
       } catch (error) {
-        console.error(`Error sending delivery update for order ${order._id}:`, error.message);
+        console.error(`Error sending delivery update for order ${order.id}:`, error.message);
         resolve(); // Still resolve to prevent unhandled promise rejection
       }
     }, delay);
